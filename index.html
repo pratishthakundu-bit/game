@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Tic Tac Toe</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            background-color: #f4f4f4;
+        }
+
+        h1 {
+            margin-top: 30px;
+        }
+
+        .board {
+            display: grid;
+            grid-template-columns: repeat(3, 100px);
+            grid-gap: 5px;
+            justify-content: center;
+            margin-top: 30px;
+        }
+
+        .cell {
+            width: 100px;
+            height: 100px;
+            background: white;
+            font-size: 40px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            border: 2px solid #333;
+        }
+
+        .cell:hover {
+            background-color: #e0e0e0;
+        }
+
+        #status {
+            margin-top: 20px;
+            font-size: 20px;
+        }
+
+        button {
+            margin-top: 20px;
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+<h1>Tic Tac Toe</h1>
+
+<div class="board" id="board"></div>
+
+<div id="status">Player X's turn</div>
+<button onclick="restartGame()">Restart</button>
+
+<script>
+    const board = document.getElementById("board");
+    const statusText = document.getElementById("status");
+
+    let currentPlayer = "X";
+    let cells = Array(9).fill("");
+    let gameActive = true;
+
+    function createBoard() {
+        board.innerHTML = "";
+        cells.forEach((cell, index) => {
+            const cellDiv = document.createElement("div");
+            cellDiv.classList.add("cell");
+            cellDiv.addEventListener("click", () => handleClick(index));
+            cellDiv.textContent = cell;
+            board.appendChild(cellDiv);
+        });
+    }
+
+    function handleClick(index) {
+        if (cells[index] !== "" || !gameActive) return;
+
+        cells[index] = currentPlayer;
+        createBoard();
+        checkWinner();
+    }
+
+    function checkWinner() {
+        const winningCombinations = [
+            [0,1,2],[3,4,5],[6,7,8],
+            [0,3,6],[1,4,7],[2,5,8],
+            [0,4,8],[2,4,6]
+        ];
+
+        for (let combo of winningCombinations) {
+            const [a,b,c] = combo;
+            if (cells[a] && cells[a] === cells[b] && cells[a] === cells[c]) {
+                statusText.textContent = `🎉 Player ${currentPlayer} Wins!`;
+                gameActive = false;
+                return;
+            }
+        }
+
+        if (!cells.includes("")) {
+            statusText.textContent = "It's a Draw!";
+            gameActive = false;
+            return;
+        }
+
+        currentPlayer = currentPlayer === "X" ? "O" : "X";
+        statusText.textContent = `Player ${currentPlayer}'s turn`;
+    }
+
+    function restartGame() {
+        cells = Array(9).fill("");
+        currentPlayer = "X";
+        gameActive = true;
+        statusText.textContent = "Player X's turn";
+        createBoard();
+    }
+
+    createBoard();
+</script>
+
+</body>
+</html>
